@@ -82,14 +82,14 @@ defmodule Merchant.UCPHandler do
   end
 
   @impl true
-  def cancel_checkout(id, _conn) do
+  def cancel_checkout(id, conn) do
     case Store.get_checkout(id) do
       nil ->
         {:error, :not_found}
 
       checkout ->
         case Store.cancel_checkout(checkout) do
-          {:ok, canceled} -> {:ok, %{"id" => canceled.id, "status" => "canceled"}}
+          {:ok, canceled} -> {:ok, checkout_to_ucp(canceled, get_base_url(conn))}
           {:error, :already_completed} -> {:error, :invalid_state}
         end
     end
@@ -198,11 +198,19 @@ defmodule Merchant.UCPHandler do
   # Private helpers
 
   defp checkout_to_ucp(checkout, base_url) do
+    profile = Bazaar.DiscoveryProfile.from_handler(__MODULE__, base_url: base_url)
+
+    line_items =
+      Enum.with_index(checkout.line_items, fn line, index ->
+        Map.put_new(line, "id", "line-#{index + 1}")
+      end)
+
     base = %{
+      "ucp" => %{"version" => profile["ucp"]["version"], "payment_handlers" => %{}},
       "id" => checkout.id,
       "status" => checkout.status,
       "currency" => checkout.currency,
-      "line_items" => checkout.line_items,
+      "line_items" => line_items,
       "totals" => checkout.totals,
       "links" => [
         %{"type" => "privacy_policy", "url" => base_url <> "/privacy"},

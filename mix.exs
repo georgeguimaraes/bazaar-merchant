@@ -64,7 +64,7 @@ defmodule Merchant.MixProject do
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.3.0"},
       {:bandit, "~> 1.5"},
-      {:bazaar, path: "../bazaar"},
+      {:bazaar, "~> 0.2.2"},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false}
     ]
   end

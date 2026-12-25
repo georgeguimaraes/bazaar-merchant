@@ -325,7 +325,11 @@ defmodule Merchant.Store do
     item_id = extract_item_id(li)
     quantity = li["quantity"] || li[:quantity] || 1
     product = get_product_by_sku(item_id) || safe_get_product(item_id)
-    build_enriched_line_item(product, item_id, quantity)
+    id = li["id"] || li[:id] || Ecto.UUID.generate()
+
+    product
+    |> build_enriched_line_item(item_id, quantity)
+    |> Map.put("id", id)
   end
 
   defp extract_item_id(li) do
